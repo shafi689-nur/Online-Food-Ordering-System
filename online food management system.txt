@@ -1,0 +1,174 @@
+import java.util.*;
+
+abstract class User {
+    protected String name;
+
+    public User(String name) {
+        this.name = name;
+    }
+
+    abstract void showRole();
+}
+
+class Customer extends User {
+    public Customer(String name) {
+        super(name);
+    }
+
+    public void showRole() {
+        System.out.println("Welcome Customer: " + name);
+    }
+}
+
+class FoodItem {
+    private int id;
+    private String name;
+    private double price;
+
+    public FoodItem(int id, String name, double price) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void displayItem() {
+        System.out.println(id + ". " + name + " - $" + price);
+    }
+}
+
+class Cart {
+    private ArrayList<FoodItem> items = new ArrayList<>();
+
+    public void addItem(FoodItem item) {
+        items.add(item);
+        System.out.println(item.getName() + " added to cart.");
+    }
+
+    public double getTotal() {
+        double total = 0;
+        for (FoodItem item : items) {
+            total += item.getPrice();
+        }
+        return total;
+    }
+
+    public void showCart() {
+        System.out.println("\n--- Your Cart ---");
+        if (items.isEmpty()) {
+            System.out.println("Cart is empty.");
+            return;
+        }
+
+        for (FoodItem item : items) {
+            System.out.println(item.getName() + " - $" + item.getPrice());
+        }
+
+        System.out.println("Total: $" + getTotal());
+    }
+}
+
+class Payment {
+    public void pay(double amount) {
+        System.out.println("Paid $" + amount);
+    }
+}
+
+class CashPayment extends Payment {
+    public void pay(double amount) {
+        System.out.println("Paid $" + amount + " using Cash.");
+    }
+}
+
+class CardPayment extends Payment {
+    public void pay(double amount) {
+        System.out.println("Paid $" + amount + " using Card.");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        ArrayList<FoodItem> menu = new ArrayList<>();
+        menu.add(new FoodItem(1, "Burger", 5.99));
+        menu.add(new FoodItem(2, "Pizza", 8.49));
+        menu.add(new FoodItem(3, "Pasta", 6.75));
+        menu.add(new FoodItem(4, "Coffee", 2.50));
+
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine();
+
+        Customer customer = new Customer(name);
+        customer.showRole();
+
+        Cart cart = new Cart();
+
+        while (true) {
+            System.out.println("\n--- Food Menu ---");
+            for (FoodItem item : menu) {
+                item.displayItem();
+            }
+
+            System.out.println("0. Checkout");
+            System.out.print("Select item ID: ");
+
+            int choice = sc.nextInt();
+
+            if (choice == 0) {
+                break;
+            }
+
+            boolean found = false;
+
+            for (FoodItem item : menu) {
+                if (item.getId() == choice) {
+                    cart.addItem(item);
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                System.out.println("Invalid item ID.");
+            }
+        }
+
+        cart.showCart();
+
+        if (cart.getTotal() > 0) {
+            System.out.println("\nPayment Method:");
+            System.out.println("1. Cash");
+            System.out.println("2. Card");
+            System.out.print("Choose payment method: ");
+
+            int paymentChoice = sc.nextInt();
+
+            Payment payment;
+
+            if (paymentChoice == 1) {
+                payment = new CashPayment();
+            } else {
+                payment = new CardPayment();
+            }
+
+            payment.pay(cart.getTotal());
+            System.out.println("\nOrder placed successfully!");
+        } else {
+            System.out.println("No order placed.");
+        }
+
+        sc.close();
+    }
+}
